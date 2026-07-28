@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Options List</title>
+<style>
+  :root {
+    --primary: #1a5f7a;
+    --primary-dark: #134a5f;
+    --accent: #ff8c42;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --border: #d9e2e8;
+    --text: #23343d;
+    --muted: #6b7d87;
+    --danger: #d9534f;
+    --danger-dark: #b52b27;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.4rem;
+    color: var(--primary-dark);
+    margin: 8px 0 14px 0;
+    text-align: center;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    color: var(--primary);
+    margin: 0 0 12px 0;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: #fafcfd;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .btn-add-row {
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .sort-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-sort {
+    background: #eef4f7;
+    color: var(--primary-dark);
+    border: 1px solid var(--border);
+  }
+  .btn-sort.active { background: var(--primary); color: #fff; }
+
+  .btn-print {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-print:hover { background: #e37a2c; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    text-align: left;
+    padding: 10px 8px;
+    position: sticky;
+    top: 0;
+  }
+
+  tbody td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:nth-child(even) { background: #f8fbfc; }
+  tbody tr:hover { background: #eef6f9; }
+
+  .btn-remove {
+    background: var(--danger);
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .btn-remove:hover { background: var(--danger-dark); }
+
+  .btn-edit {
+    background: #eef4f7;
+    color: var(--primary-dark);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .btn-edit:hover { background: var(--primary); color: #fff; }
+
+  .btn-save {
+    background: #2f9e44;
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .btn-save:hover { background: #237a35; }
+
+  .btn-cancel {
+    background: #eee;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .btn-cancel:hover { background: #ddd; }
+
+  .actions-cell { white-space: nowrap; }
+  .actions-cell .btn { margin-right: 4px; }
+  .actions-cell .btn:last-child { margin-right: 0; }
+
+  tr.editing-row { background: #fff8ec !important; }
+
+  .edit-input {
+    width: 100%;
+    padding: 6px 7px;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    font-size: 0.85rem;
+    background: #fff;
+  }
+  .edit-input:focus { outline: none; box-shadow: 0 0 0 2px rgba(26,95,122,0.2); }
+
+  .sno-th { width: 40px; text-align: center; }
+
+  .sno-cell {
+    text-align: center;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+
+  .reorder-th { width: 90px; text-align: center; }
+
+  .reorder-cell {
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .hamburger-handle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-right: 6px;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .btn-move {
+    border: 1px solid var(--border);
+    background: #eef4f7;
+    color: var(--primary-dark);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin: 0 2px;
+  }
+  .btn-move:hover:not(:disabled) { background: var(--primary); color: #fff; }
+  .btn-move:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 0.9rem;
+  }
+
+  .count-badge {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Mobile: stack table into cards */
+  @media (max-width: 640px) {
+    thead { display: none; }
+    tbody, tr, td { display: block; width: 100%; }
+    tbody tr {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #fff;
+    }
+    tbody td {
+      border: none;
+      padding: 6px 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    tbody td::before {
+      content: attr(data-label);
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+    }
+    tbody td.actions-cell { justify-content: flex-end; }
+    tbody td.sno-cell {
+      justify-content: flex-start;
+      background: #f4f8fa;
+      margin: -8px -8px 0 -8px;
+      padding: 8px 8px 0 8px !important;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.85rem;
+    }
+    tbody td.sno-cell::before { content: "No. "; font-weight: 700; color: var(--primary-dark); }
+    tbody td.reorder-cell {
+      justify-content: flex-start;
+      background: #f4f8fa;
+      margin: 0 -8px 8px -8px;
+      padding: 4px 8px 8px 8px !important;
+      border-radius: 0;
+      border-bottom: 1px solid var(--border) !important;
+    }
+    tbody td.reorder-cell::before { content: none; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card.form-card, .controls, .btn-add-row, .btn-sort { display: none !important; }
+    .btn-remove, .btn-edit, .btn-save, .btn-cancel { display: none !important; }
+    table { font-size: 12px; }
+    thead th { background: #ddd !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .actions-cell { display: none !important; }
+    .reorder-th, .reorder-cell { display: none !important; }
+    @media (max-width: 640px) {
+      thead { display: table-header-group !important; }
+      tbody, tr, td { display: table-row-group; }
+      tr { display: table-row !important; border: none; }
+      td { display: table-cell !important; border-bottom: 1px solid #ccc !important; }
+      td::before { content: none !important; }
+    }
+  }
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <h1>📋 College Options List</h1>
+
+  <div class="card form-card">
+    <h2>Add College Record</h2>
+    <div class="form-grid">
+      <div>
+        <label for="inp-code">Code</label>
+        <input type="text" id="inp-code" placeholder="e.g. 6109">
+      </div>
+      <div>
+        <label for="inp-name">College Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. COEP Pune">
+      </div>
+      <div>
+        <label for="inp-branch">Branch</label>
+        <input type="text" id="inp-branch" placeholder="e.g. Computer Engg">
+      </div>
+      <div>
+        <label for="inp-cutoff">Cutoff</label>
+        <input type="number" step="0.01" id="inp-cutoff" placeholder="e.g. 98.45">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-add-row" onclick="addRecord()">+ Add to List</button>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <span class="count-badge" id="count-badge">0 records</span>
+      <div class="sort-group">
+        <button class="btn btn-sort" id="sort-asc" onclick="sortByCutoff('asc')">Cutoff ↑ Asc</button>
+        <button class="btn btn-sort" id="sort-desc" onclick="sortByCutoff('desc')">Cutoff ↓ Desc</button>
+        <button class="btn btn-sort" id="sort-clear" onclick="clearSort()">Original Order</button>
+      </div>
+      <button class="btn btn-print" onclick="downloadPdf()">⬇️ Download PDF</button>
+      <button class="btn btn-sort" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-sort" style="background:#f7e7e6;color:var(--danger-dark);border-color:#e8c9c7;" onclick="clearAllRecords()">🗑️ Clear All</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="data-table">
+        <thead>
+          <tr>
+            <th class="sno-th">#</th>
+            <th class="reorder-th">☰</th>
+            <th>Code</th>
+            <th>College Name</th>
+            <th>Branch</th>
+            <th>Cutoff</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-msg" id="empty-msg">No records yet. Add a college above to get started.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'college_list_records_v1';
+  let records = [];
+  let idCounter = 0;
+  let sortState = null; // null | 'asc' | 'desc'
+  let editingId = null; // id of record currently being edited, or null
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ records: records, idCounter: idCounter }));
+    } catch (e) {
+      console.warn('Could not save data locally:', e);
+    }
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.records)) {
+        records = parsed.records;
+        idCounter = typeof parsed.idCounter === 'number' ? parsed.idCounter : records.length;
+      }
+    } catch (e) {
+      console.warn('Could not load saved data:', e);
+    }
+  }
+
+  function addRecord() {
+    const code = document.getElementById('inp-code').value.trim();
+    const name = document.getElementById('inp-name').value.trim();
+    const branch = document.getElementById('inp-branch').value.trim();
+    const cutoff = document.getElementById('inp-cutoff').value.trim();
+
+    if (!code && !name && !branch && !cutoff) {
+      alert('Please fill at least one field before adding.');
+      return;
+    }
+
+    records.push({
+      id: idCounter++,
+      code: code,
+      name: name,
+      branch: branch,
+      cutoff: cutoff === '' ? null : parseFloat(cutoff)
+    });
+
+    document.getElementById('inp-code').value = '';
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-branch').value = '';
+    document.getElementById('inp-cutoff').value = '';
+    document.getElementById('inp-code').focus();
+
+    saveToStorage();
+    render();
+  }
+
+  function removeRecord(id) {
+    records = records.filter(r => r.id !== id);
+    if (editingId === id) editingId = null;
+    saveToStorage();
+    render();
+  }
+
+  function moveRecord(id, direction) {
+    if (sortState !== null) return; // only reorder in original order view
+    const idx = records.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= records.length) return;
+    const temp = records[idx];
+    records[idx] = records[targetIdx];
+    records[targetIdx] = temp;
+    saveToStorage();
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+    // Focus the first input of the editing row once it's rendered
+    const firstInput = document.querySelector('tr.editing-row .edit-input');
+    if (firstInput) firstInput.focus();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    render();
+  }
+
+  function saveEdit(id) {
+    const row = document.querySelector('tr.editing-row');
+    if (!row) return;
+    const codeInput = row.querySelector('[data-field="code"]');
+    const nameInput = row.querySelector('[data-field="name"]');
+    const branchInput = row.querySelector('[data-field="branch"]');
+    const cutoffInput = row.querySelector('[data-field="cutoff"]');
+
+    const idx = records.findIndex(r => r.id === id);
+    if (idx === -1) return;
+
+    const cutoffVal = cutoffInput.value.trim();
+    records[idx] = {
+      id: id,
+      code: codeInput.value.trim(),
+      name: nameInput.value.trim(),
+      branch: branchInput.value.trim(),
+      cutoff: cutoffVal === '' ? null : parseFloat(cutoffVal)
+    };
+
+    editingId = null;
+    saveToStorage();
+    render();
+  }
+
+  // Event delegation: handles clicks for move-up, move-down, edit, save, cancel, and remove buttons
+  document.getElementById('table-body').addEventListener('click', function(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn || btn.disabled) return;
+    const idAttr = btn.getAttribute('data-id');
+    const id = idAttr !== null ? parseInt(idAttr, 10) : null;
+    const action = btn.getAttribute('data-action');
+    if (action === 'up') moveRecord(id, 'up');
+    else if (action === 'down') moveRecord(id, 'down');
+    else if (action === 'remove') removeRecord(id);
+    else if (action === 'edit') startEdit(id);
+    else if (action === 'save') saveEdit(id);
+    else if (action === 'cancel') cancelEdit();
+  });
+
+  // Keyboard shortcuts while editing: Enter saves, Escape cancels
+  document.getElementById('table-body').addEventListener('keydown', function(e) {
+    const row = e.target.closest('tr.editing-row');
+    if (!row) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveEdit(editingId);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelEdit();
+    }
+  });
+
+  function clearAllRecords() {
+    if (records.length === 0) return;
+    if (!confirm('Remove all records from the list? This cannot be undone.')) return;
+    records = [];
+    saveToStorage();
+    render();
+  }
+
+  function downloadPdf() {
+    if (records.length === 0) {
+      alert('Add at least one record before downloading a PDF.');
+      return;
+    }
+    if (typeof window.jspdf === 'undefined') {
+      alert('The PDF library could not load (check your internet connection). Use the Print button instead.');
+      return;
+    }
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt' });
+      const display = getDisplayRecords();
+
+      doc.setFontSize(16);
+      doc.setTextColor(19, 74, 95);
+      doc.text('College Options List', 40, 34);
+
+      const head = [['#', 'Code', 'College Name', 'Branch', 'Cutoff']];
+      const body = display.map((r, i) => [
+        String(i + 1),
+        r.code || '',
+        r.name || '',
+        r.branch || '',
+        (r.cutoff === null || isNaN(r.cutoff)) ? '' : String(r.cutoff)
+      ]);
+
+      doc.autoTable({
+        head: head,
+        body: body,
+        startY: 48,
+        styles: { fontSize: 10, cellPadding: 6 },
+        headStyles: { fillColor: [26, 95, 122], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [244, 247, 249] },
+        columnStyles: { 0: { cellWidth: 40, halign: 'center' } }
+      });
+
+      // doc.save() triggers a normal browser file download (like tapping a download
+      // link) — most mobile/desktop browsers save this straight to the Downloads
+      // folder with no "choose a location" prompt, UNLESS the browser itself is set
+      // to "Ask where to save each file" in its settings.
+      doc.save('college_list.pdf');
+    } catch (err) {
+      console.error(err);
+      alert('Could not generate the PDF. Please try the Print button instead.');
+    }
+  }
+
+  function sortByCutoff(direction) {
+    sortState = direction;
+    updateSortButtons();
+    render();
+  }
+
+  function clearSort() {
+    sortState = null;
+    updateSortButtons();
+    render();
+  }
+
+  function updateSortButtons() {
+    document.getElementById('sort-asc').classList.toggle('active', sortState === 'asc');
+    document.getElementById('sort-desc').classList.toggle('active', sortState === 'desc');
+    document.getElementById('sort-clear').classList.toggle('active', sortState === null);
+  }
+
+  function getDisplayRecords() {
+    if (sortState === null) return records;
+    const copy = [...records];
+    copy.sort((a, b) => {
+      const av = a.cutoff === null || isNaN(a.cutoff) ? -Infinity : a.cutoff;
+      const bv = b.cutoff === null || isNaN(b.cutoff) ? -Infinity : b.cutoff;
+      return sortState === 'asc' ? av - bv : bv - av;
+    });
+    return copy;
+  }
+
+  function render() {
+    const tbody = document.getElementById('table-body');
+    const emptyMsg = document.getElementById('empty-msg');
+    const countBadge = document.getElementById('count-badge');
+    const display = getDisplayRecords();
+
+    countBadge.textContent = records.length + (records.length === 1 ? ' record' : ' records');
+
+    if (display.length === 0) {
+      tbody.innerHTML = '';
+      emptyMsg.style.display = 'block';
+      return;
+    }
+    emptyMsg.style.display = 'none';
+
+    tbody.innerHTML = display.map((r, i) => {
+      const isFirst = i === 0;
+      const isLast = i === display.length - 1;
+      const reorderLocked = sortState !== null;
+      const isEditing = r.id === editingId;
+
+      if (isEditing) {
+        return `
+      <tr class="editing-row">
+        <td data-label="#" class="sno-cell">${i + 1}</td>
+        <td data-label="Reorder" class="reorder-cell">
+          <span class="hamburger-handle">☰</span>
+          <button class="btn-move" data-action="up" data-id="${r.id}" disabled>▲</button>
+          <button class="btn-move" data-action="down" data-id="${r.id}" disabled>▼</button>
+        </td>
+        <td data-label="Code"><input type="text" class="edit-input" data-field="code" value="${escapeAttr(r.code)}"></td>
+        <td data-label="College Name"><input type="text" class="edit-input" data-field="name" value="${escapeAttr(r.name)}"></td>
+        <td data-label="Branch"><input type="text" class="edit-input" data-field="branch" value="${escapeAttr(r.branch)}"></td>
+        <td data-label="Cutoff"><input type="number" step="0.01" class="edit-input" data-field="cutoff" value="${r.cutoff === null || isNaN(r.cutoff) ? '' : escapeAttr(r.cutoff)}"></td>
+        <td data-label="Action" class="actions-cell">
+          <button class="btn btn-save" data-action="save" data-id="${r.id}">Save</button>
+          <button class="btn btn-cancel" data-action="cancel">Cancel</button>
+        </td>
+      </tr>
+    `;
+      }
+
+      return `
+      <tr>
+        <td data-label="#" class="sno-cell">${i + 1}</td>
+        <td data-label="Reorder" class="reorder-cell">
+          <span class="hamburger-handle">☰</span>
+          <button class="btn-move" data-action="up" data-id="${r.id}" ${reorderLocked || isFirst ? 'disabled' : ''}>▲</button>
+          <button class="btn-move" data-action="down" data-id="${r.id}" ${reorderLocked || isLast ? 'disabled' : ''}>▼</button>
+        </td>
+        <td data-label="Code">${escapeHtml(r.code)}</td>
+        <td data-label="College Name">${escapeHtml(r.name)}</td>
+        <td data-label="Branch">${escapeHtml(r.branch)}</td>
+        <td data-label="Cutoff">${r.cutoff === null || isNaN(r.cutoff) ? '' : r.cutoff}</td>
+        <td data-label="Action" class="actions-cell">
+          <button class="btn btn-edit" data-action="edit" data-id="${r.id}">Edit</button>
+          <button class="btn btn-remove" data-action="remove" data-id="${r.id}">Remove</button>
+        </td>
+      </tr>
+    `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function escapeAttr(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  // Allow Enter key in last field to add record
+  document.getElementById('inp-cutoff').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addRecord();
+  });
+
+  loadFromStorage();
+  render();
+</script>
+</body>
+</html>
